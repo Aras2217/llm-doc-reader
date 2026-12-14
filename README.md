@@ -1,6 +1,6 @@
 # llm-doc-reader
 
-Turn invoice PDFs and photos into **validated, structured data** with Claude: one JSON file per invoice plus a `summary.csv` you can open in Excel or import into your accounting tool.
+Turn invoice and receipt PDFs and photos into **validated, structured data** with Claude: one JSON file per document plus a `summary.csv` you can open in Excel or import into your accounting tool.
 
 [![tests](https://github.com/Aras2217/llm-doc-reader/actions/workflows/tests.yml/badge.svg)](https://github.com/Aras2217/llm-doc-reader/actions/workflows/tests.yml)
 ![license](https://img.shields.io/badge/license-MIT-green)
@@ -77,9 +77,19 @@ r = extract_invoice("invoice.pdf")
 print(r.invoice.total, r.invoice.currency, r.warnings)
 ```
 
+## Receipts
+
+Pass `--type receipt` to extract till receipts instead of invoices:
+
+```bash
+docreader receipts/ --out out/ --type receipt
+```
+
+Each receipt is saved as a `Receipt` with these fields: merchant, tax id, date, time, currency, items, subtotal, tax, total and payment method (cash/card/other). The same arithmetic checks run on receipts. Many receipts don't print a pre-tax subtotal. When it's missing, the total is still checked: it must equal the items either on their own (prices already include tax) or plus tax. Each JSON file stores the data under a `"receipt"` key instead of `"invoice"`, and `summary.csv` uses receipt columns. From Python: `extract_document("receipt.jpg", doc_type="receipt")`.
+
 ## Adapting it
 
-The schema is one Pydantic file. Receipts, purchase orders, delivery notes, bank statements or customs forms are a new model plus a few checks in `checks.py`; the extraction and CLI code stay the same.
+The schemas live in one Pydantic file. To add another document type (purchase orders, delivery notes, bank statements, customs forms), add a model in `schema.py`, a check function in `checks.py`, and a prompt plus a `DOC_TYPES` entry in `extract.py`. In `cli.py`, add its CSV columns and summary line. Receipts were added this way.
 
 ## Tests
 
