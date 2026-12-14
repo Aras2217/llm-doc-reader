@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "llm-doc-reader"
+version = "0.1.0"
+description = "Extract structured, validated invoice data from PDFs and images with Claude."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+dependencies = ["anthropic>=0.80", "pydantic>=2"]
+
+[project.optional-dependencies]
+dev = ["pytest", "reportlab"]
+
+[project.scripts]
+docreader = "docreader.cli:main"
+
+[tool.setuptools]
+packages = ["docreader"]
